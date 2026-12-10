@@ -2092,7 +2092,10 @@ class GameRenderSystem:
         else:
             draw_world(self.screen, self.world, self.camera_x, now)
             draw_player(self.screen, self.player, self.camera_x, now)
-            progress = self.player.x / (self.world.length * TILE)
+            progress = (1.0
+                         if self.phase == "win"
+                         else self.player.x / (self.world.stage["goal"] * TILE))
+            progress = clamp(progress, 0.0, 1.0)
             draw_hud(self.screen, stage, "play", self.selected_type, self.pieces_left,
                      progress, self.elapsed, self.player, self.skill_uses)
             draw_minimap(self.screen, self.world, self.camera_x, player=self.player)
