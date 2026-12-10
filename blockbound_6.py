@@ -51,78 +51,13 @@ CRUMBLE_SPEED = 11.2       # 무너지는 바닥 진행 속도 강화 (기존 8.
 #   예시       :  2번 맵(마법의 숲) 1번 슬롯을  1: ("T", "bounce"),  로 적으면
 #                 그 맵의 첫 번째 블록은 T미노 모양의 튕김 블록이 된다.
 BUILD_SLOTS = {
-    1: {  # 1번 화염의 성채
-        1: ("I", "glass"),
-        2: ("O", "normal"),
-        3: ("T", "jump"),
-        4: ("T", "jump"),
-        5: ("Z", "glass"),
-        6: ("N", ),
-        7: ("N", ),
-        8: ("N", ),
-        9: ("N", ),
-        10: ("N", ),
-    },
-    2: {  # 2번 마법의 숲
-        1: ("I", "climb"),
-        2: ("J", "climb"),
-        3: ("L", "climb"),
-        4: ("O", "climb"),
-        5: ("N", ),
-        6: ("N", ),
-        7: ("N", ),
-        8: ("N", ),
-        9: ("N", ),
-        10: ("N", ),
-    },
-    3: {  # 3번 심해의 유적
-        1: ("Z", "jump"),
-        2: ("S", "bounce"),
-        3: ("Z", "jump"),
-        4: ("S", "bounce"),
-        5: ("L", "glass"),
-        6: ("N", ),
-        7: ("N", ),
-        8: ("N", ),
-        9: ("N", ),
-        10: ("N", ),
-    },
-    4: {  # 4번 하늘섬의 폐허
-        1: ("J", "glass"),
-        2: ("S", "glass"),
-        3: ("O", "glass"),
-        4: ("I", "bounce"),
-        5: ("N", ),
-        6: ("N", ),
-        7: ("N", ),
-        8: ("N", ),
-        9: ("N", ),
-        10: ("N", ),
-    },
-    5: {  # 5번 거인의 장난감 방
-        1: ("S", "climb"),
-        2: ("Z", "bounce"),
-        3: ("Z", "bounce"),
-        4: ("S", "climb"),
-        5: ("N", ),
-        6: ("N", ),
-        7: ("N", ),
-        8: ("N", ),
-        9: ("N", ),
-        10: ("N", ),
-    },
-    6: {  # 6번 우주 정거장
-        1: ("O", "glass"),
-        2: ("L", "glass"),
-        3: ("N", ),
-        4: ("N", ),
-        5: ("N", ),
-        6: ("N", ),
-        7: ("N", ),
-        8: ("N", ),
-        9: ("N", ),
-        10: ("N", ),
-    },
+    # 맵마다 실제 제공할 블록만 순서대로 적는다. 생략된 슬롯은 모두 N이다.
+    1: (("I", "glass"), ("O", "normal"), ("T", "jump"), ("T", "jump"), ("Z", "glass")),
+    2: (("I", "climb"), ("J", "climb"), ("L", "climb"), ("O", "climb")),
+    3: (("Z", "jump"), ("S", "bounce"), ("Z", "jump"), ("S", "bounce"), ("L", "glass")),
+    4: (("J", "glass"), ("S", "glass"), ("O", "glass"), ("I", "bounce")),
+    5: (("S", "climb"), ("Z", "bounce"), ("Z", "bounce"), ("S", "climb")),
+    6: (("O", "glass"), ("L", "glass")),
 }
 
 clock = pygame.time.Clock()
@@ -130,10 +65,25 @@ clock = pygame.time.Clock()
 FONT = pygame.font.SysFont("malgungothic", 22)
 SMALL = pygame.font.SysFont("malgungothic", 16)
 BIG = pygame.font.SysFont("malgungothic", 48, bold=True)
-FIRE_HUD_TITLE = pygame.font.SysFont("hcrbatang", 21)
-FIRE_HUD_TEXT = pygame.font.SysFont("hcrbatang", 17)
-FIRE_HUD_SMALL = pygame.font.SysFont("hcrbatang", 16)
-FIRE_END_TITLE = pygame.font.SysFont("hcrbatang", 50, bold=True)
+
+
+def make_theme_fonts(family, title_size, small_size, end_size, bold_title=False):
+    return (
+        pygame.font.SysFont(family, title_size, bold=bold_title),
+        pygame.font.SysFont(family, 17),
+        pygame.font.SysFont(family, small_size),
+        pygame.font.SysFont(family, end_size, bold=True),
+    )
+
+
+THEME_FONTS = {
+    "fire": make_theme_fonts("hcrbatang", 21, 16, 50),
+    "forest": make_theme_fonts("hcrbatang", 21, 16, 50),
+    "ocean": make_theme_fonts("malgungothic", 22, 15, 48, True),
+    "sky": make_theme_fonts("malgungothic", 22, 15, 48, True),
+    "toy": make_theme_fonts("malgungothic", 22, 15, 48, True),
+    "space": make_theme_fonts("malgungothic", 22, 15, 48, True),
+}
 TIME_DISPLAY_FONT = pygame.font.SysFont("malgungothic", 30, bold=True)
 
 WHITE = (240, 244, 255)
@@ -142,6 +92,9 @@ YELLOW = (245, 196, 75)
 FIRE_IVORY = (255, 224, 184)
 FIRE_MUTED = (215, 173, 158)
 FIRE_GOLD = (255, 177, 75)
+SPACE_CYAN = (109, 231, 255)
+SPACE_ROSE = (255, 104, 181)
+SPACE_MUTED = (157, 181, 218)
 
 
 # ---------------------------------------------------------------------------
@@ -389,21 +342,78 @@ THEMES = {
         "top": (102, 161, 85), "accent": (178, 220, 108), "hazard": (195, 76, 90)
     },
     "ocean": {
-        "sky": (13, 48, 77), "far": (25, 91, 117), "ground": (42, 75, 91),
-        "top": (65, 157, 175), "accent": (111, 220, 220), "hazard": (236, 103, 92)
+        "sky": (6, 43, 58), "far": (16, 75, 89), "ground": (20, 49, 60),
+        "top": (48, 128, 141), "accent": (116, 231, 220), "hazard": (255, 112, 163)
     },
     "sky": {
-        "sky": (91, 151, 203), "far": (140, 190, 220), "ground": (100, 115, 142),
-        "top": (177, 195, 216), "accent": (240, 245, 255), "hazard": (225, 111, 105)
+        "sky": (128, 196, 228), "far": (184, 218, 234), "ground": (54, 72, 98),
+        "top": (113, 160, 126), "accent": (247, 252, 255), "hazard": (110, 108, 157)
     },
     "toy": {
-        "sky": (74, 59, 94), "far": (130, 91, 143), "ground": (89, 83, 115),
-        "top": (230, 128, 165), "accent": (255, 211, 103), "hazard": (90, 205, 180)
+        "sky": (78, 67, 91), "far": (118, 99, 119), "ground": (91, 70, 77),
+        "top": (184, 127, 137), "accent": (255, 205, 128), "hazard": (245, 91, 135)
     },
     "space": {
         "sky": (9, 13, 35), "far": (31, 42, 78), "ground": (54, 63, 89),
         "top": (104, 130, 177), "accent": (80, 225, 255), "hazard": (255, 60, 112)
     },
+}
+
+THEME_UI = {
+    "fire": {
+        "fonts": THEME_FONTS["fire"],
+        "title": FIRE_IVORY, "muted": FIRE_MUTED, "accent": FIRE_GOLD,
+        "panel": (24, 14, 22), "edge": (111, 43, 39), "shadow": (104, 39, 34),
+        "bar": (57, 28, 36), "outline": (142, 70, 47), "border": (142, 70, 47),
+        "failure": (255, 120, 86), "goal": FIRE_IVORY, "minimap_goal": (255, 118, 42),
+        "collapse": ((255, 111, 34), (139, 55, 43)),
+    },
+    "forest": {
+        "fonts": THEME_FONTS["forest"],
+        "title": (198, 255, 215), "muted": (146, 205, 176), "accent": (104, 255, 173),
+        "panel": (7, 26, 29), "edge": (39, 106, 82), "shadow": (9, 42, 37),
+        "bar": (17, 56, 48), "outline": (60, 143, 100), "border": (60, 143, 100),
+        "failure": (255, 139, 158), "goal": (175, 255, 207), "minimap_goal": (85, 237, 161),
+        "collapse": ((194, 125, 196), (68, 127, 75)),
+    },
+    "ocean": {
+        "fonts": THEME_FONTS["ocean"],
+        "title": (177, 255, 235), "muted": (112, 184, 192), "accent": (116, 231, 220),
+        "panel": (5, 28, 40), "edge": (37, 112, 129), "shadow": (4, 34, 47),
+        "bar": (13, 57, 70), "outline": (57, 137, 151), "border": (49, 133, 149),
+        "failure": (255, 126, 171), "goal": (177, 255, 235), "minimap_goal": (116, 231, 220),
+        "collapse": ((255, 112, 163), (59, 145, 151)),
+    },
+    "sky": {
+        "fonts": THEME_FONTS["sky"],
+        "title": (239, 249, 255), "muted": (178, 205, 219), "accent": (167, 224, 218),
+        "panel": (24, 42, 62), "edge": (112, 157, 176), "shadow": (28, 47, 69),
+        "bar": (35, 54, 76), "outline": (126, 169, 188), "border": (112, 157, 176),
+        "failure": (244, 249, 235), "goal": (231, 255, 246), "minimap_goal": (124, 219, 205),
+        "collapse": ((255, 205, 104), (125, 167, 133)),
+    },
+    "toy": {
+        "fonts": THEME_FONTS["toy"],
+        "title": (255, 239, 221), "muted": (216, 173, 166), "accent": (255, 205, 128),
+        "panel": (54, 39, 61), "edge": (171, 119, 131), "shadow": (58, 42, 65),
+        "bar": (93, 60, 79), "outline": (186, 132, 144), "border": (171, 119, 131),
+        "failure": (255, 161, 154), "goal": (255, 239, 203), "minimap_goal": (75, 239, 176),
+        "collapse": ((245, 91, 135), (216, 159, 139)),
+    },
+    "space": {
+        "fonts": THEME_FONTS["space"],
+        "title": (207, 240, 255), "muted": SPACE_MUTED, "accent": SPACE_CYAN,
+        "panel": (8, 14, 33), "edge": (72, 131, 175), "shadow": (16, 24, 52),
+        "bar": (23, 38, 67), "outline": (72, 131, 175), "border": (72, 131, 175),
+        "failure": (255, 122, 175), "goal": (139, 255, 238), "minimap_goal": SPACE_CYAN,
+        "collapse": (SPACE_ROSE, (82, 178, 205)),
+    },
+}
+DEFAULT_THEME_UI = {
+    "fonts": (FONT, SMALL, SMALL, BIG), "title": WHITE, "muted": MUTED,
+    "accent": YELLOW, "panel": (10, 15, 28), "edge": None, "shadow": None,
+    "bar": (38, 51, 78), "outline": None, "border": (60, 132, 110),
+    "failure": (255, 110, 100), "goal": WHITE, "minimap_goal": (255, 220, 80), "body": FONT,
 }
 
 
@@ -419,6 +429,11 @@ def draw_text(surface, text, font, color, x, y, center=False):
     else:
         rect.topleft = (x, y)
     surface.blit(image, rect)
+
+
+def draw_framed_rect(surface, rect, fill, border, radius=0):
+    pygame.draw.rect(surface, fill, rect, border_radius=radius)
+    pygame.draw.rect(surface, border, rect, 1, border_radius=radius)
     return rect
 
 
@@ -528,12 +543,11 @@ SLOTS_PER_STAGE = 10
 def build_queue_for(stage_index):
     """스테이지 번호(0부터)에 맞는 [(모양, 종류), ...] 설치 순서를 만든다. N 슬롯은 건너뜀."""
     stage_no = stage_index + 1
-    slots = BUILD_SLOTS.get(stage_no, {})
+    slots = BUILD_SLOTS.get(stage_no, ())
     queue = []
-    for slot in sorted(slots):
+    for slot, entry in enumerate(slots, 1):
         if not 1 <= slot <= SLOTS_PER_STAGE:
             raise ValueError(f"BUILD_SLOTS {stage_no}번 맵: 슬롯 번호는 1~{SLOTS_PER_STAGE}만 가능 (입력: {slot})")
-        entry = slots[slot]
         if isinstance(entry, str):
             letter, block_type = entry, "normal"
         elif len(entry) == 1:
@@ -611,8 +625,6 @@ class WorldBuildSystem:
                 "offset": (x % 4) * 0.31,
             })
 
-        self._place_default_items()
-
         for start, end, trigger in self.stage.get("collapse_sections", []):
             for tx in range(start, end):
                 for ty in range(GROUND_ROW, WORLD_ROWS):
@@ -626,30 +638,37 @@ class WorldBuildSystem:
                 "cols": 0.0,
             })
 
+        self._place_default_items()
+
     def _place_default_items(self):
         for index, ratio in enumerate((0.34, 0.68)):
-            tx = clamp(int(self.length * ratio), 4, self.length - 5)
-            candidates = sorted(
-                (ty for (x, ty), kind in self.grid.items() if x == tx and kind in ("ground", "platform")),
-                reverse=True,
-            )
-            if not candidates:
-                nearby = [
-                    (abs(x - tx), ty) for (x, ty), kind in self.grid.items()
-                    if abs(x - tx) <= 5 and kind in ("ground", "platform")
-                ]
-                if nearby:
-                    _, support_y = min(nearby)
-                else:
-                    continue
-            else:
-                support_y = min(candidates)
-            kind = "djump" if index == 0 else "shield"
-            self.items.append({
-                "kind": kind,
-                "rect": pygame.Rect(tx * TILE + 2, support_y * TILE - 14, 12, 12),
-                "taken": False,
+            target_x = clamp(int(self.length * ratio), 4, self.length - 5)
+            supports = sorted({
+                (abs(x - target_x), y, x)
+                for (x, y), tile in self.grid.items()
+                if tile in ("ground", "platform") and (x, y - 1) not in self.grid
             })
+            for _, support_y, support_x in supports:
+                rect = pygame.Rect(
+                    support_x * TILE + 2,
+                    support_y * TILE - TILE - 12,
+                    12,
+                    12,
+                )
+                if (
+                    self.rect_hits_solid(rect)
+                    or any(rect.colliderect(hazard) for hazard in self.hazards)
+                    or any(rect.colliderect(item["rect"]) for item in self.switches)
+                    or any(rect.colliderect(item["rect"]) for item in self.timed_hazards)
+                    or any(rect.colliderect(item["rect"]) for item in self.items)
+                ):
+                    continue
+                self.items.append({
+                    "kind": "djump" if index == 0 else "shield",
+                    "rect": rect,
+                    "taken": False,
+                })
+                break
 
 
 class WorldHazardSystem:
@@ -729,6 +748,16 @@ class WorldCollisionSystem:
             if any(cell_rect.colliderect(p) for p in self.bounce_pads):
                 return False
             if any(cell_rect.colliderect(item["rect"]) for item in self.switches):
+                return False
+            if any(cell_rect.colliderect(item["rect"]) for item in self.timed_hazards):
+                return False
+            if any(cell_rect.colliderect(item["rect"]) for item in self.items if not item["taken"]):
+                return False
+            if any(
+                cell_rect.colliderect(block_rect)
+                for block in self.falling_blocks
+                for block_rect in block.cell_rects()
+            ):
                 return False
         return True
 
@@ -1183,89 +1212,68 @@ class Player:
 # Rendering
 # ---------------------------------------------------------------------------
 
-def draw_forest_background(surface, camera_x, theme):
-    surface.fill(theme["sky"])
-    beam_offset = int(camera_x * 0.08) % 220
-    for i in range(-2, 8):
-        x = i * 220 - beam_offset
-        pygame.draw.polygon(surface, (15, 54, 51),
-                            [(x + 45, 0), (x + 58, 0), (x + 155, 390), (x + 112, 390)])
+THEME_NAMES = ("fire", "forest", "ocean", "sky", "toy", "space")
+THEME_BACKGROUND_SCROLL = {
+    "fire": 0.22, "forest": 0.12, "ocean": 0.14,
+    "sky": 0.12, "toy": 0.14, "space": 0.08,
+}
+THEME_ART_CACHE = {}
+THEME_MAP_COLORS = {
+    "fire": {"ground": (53, 29, 34), "platform": (79, 39, 42), "wall": (65, 34, 41)},
+    "forest": {"ground": (18, 48, 45), "platform": (39, 76, 57), "wall": (17, 43, 42)},
+    "ocean": {"ground": (14, 43, 54), "platform": (24, 72, 81), "wall": (11, 37, 50)},
+    "sky": {"ground": (54, 72, 91), "platform": (77, 104, 119), "wall": (48, 65, 87)},
+    "toy": {"ground": (118, 79, 81), "platform": (143, 88, 106), "wall": (117, 82, 98)},
+    "space": {"ground": (31, 43, 69), "platform": (46, 61, 91), "wall": (26, 36, 61)},
+}
 
-    canopy = (6, 34, 36)
-    pygame.draw.polygon(surface, canopy,
-                        [(0, 0), (SCREEN_W, 0), (SCREEN_W, 84), (1010, 69), (940, 91),
-                         (840, 68), (755, 96), (630, 67), (520, 92), (385, 58),
-                         (270, 84), (160, 59), (80, 88), (0, 67)])
 
-    trunk_offset = int(camera_x * 0.16) % 154
-    for i in range(-2, 11):
-        x = i * 154 - trunk_offset
-        width = 17 + (i % 3) * 5
-        trunk = (8 + (i % 2) * 3, 43 + (i % 3) * 5, 43 + (i % 2) * 4)
-        pygame.draw.polygon(surface, trunk,
-                            [(x, 0), (x + width, 0), (x + width - 8, 320),
-                             (x + width + 5, 425), (x - 11, 425), (x + 4, 292)])
-        pygame.draw.line(surface, (27, 86, 67), (x + 3, 18), (x - 5, 295), 2)
-        branch_x = x + width // 2
-        pygame.draw.lines(surface, (5, 30, 34), False,
-                          [(branch_x, 35), (branch_x - 20, 72), (branch_x - 63, 91),
-                           (branch_x - 88, 85)], 5)
-
-    floor_trees = (9, 47, 42)
-    pygame.draw.polygon(surface, floor_trees,
-                        [(0, 384), (75, 397), (120, 375), (195, 404), (278, 381),
-                         (366, 409), (475, 380), (570, 405), (675, 378), (760, 405),
-                         (865, 379), (960, 407), (1060, 376), (SCREEN_W, 397),
-                         (SCREEN_W, 500), (0, 500)])
-
-    vine_offset = int(camera_x * 0.2) % 246
-    for i in range(-1, 6):
-        x = i * 246 - vine_offset + 90
-        drop = 92 + (i % 3) * 24
-        pygame.draw.lines(surface, (25, 82, 57), False,
-                          [(x, 0), (x - 7, 34), (x + 4, 57), (x - 3, drop)], 3)
-        for leaf_y in range(35, drop, 28):
-            side = -1 if (leaf_y // 28 + i) % 2 else 1
-            pygame.draw.polygon(surface, (52, 126, 78),
-                                [(x, leaf_y), (x + side * 9, leaf_y - 4),
-                                 (x + side * 5, leaf_y + 4)])
-
-    for i in range(24):
-        x = (i * 173 - int(camera_x * 0.06)) % SCREEN_W
-        y = 90 + (i * 97) % 300
-        radius = 1 + (i % 4 == 0)
-        pygame.draw.circle(surface, theme["accent"], (x, y), radius)
+def load_theme_art(theme_name):
+    if theme_name not in THEME_NAMES:
+        raise ValueError(f"Unknown visual theme: {theme_name}")
+    if theme_name not in THEME_ART_CACHE:
+        asset_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "theme_art")
+        background = pygame.image.load(os.path.join(asset_dir, f"{theme_name}_background.png"))
+        atlas = pygame.image.load(os.path.join(asset_dir, f"{theme_name}_atlas.png"))
+        THEME_ART_CACHE[theme_name] = background, atlas
+    return THEME_ART_CACHE[theme_name]
 
 
 def draw_background(surface, camera_x, theme, theme_name=None):
-    if theme_name == "forest":
-        draw_forest_background(surface, camera_x, theme)
-        return
-    surface.fill(theme["sky"])
-    offset = int(camera_x * 0.22) % 420
-    for i in range(-1, 5):
-        x = i * 420 - offset
-        pygame.draw.circle(surface, theme["far"], (x + 90, 330), 115)
-        pygame.draw.circle(surface, theme["far"], (x + 230, 350), 145)
-        pygame.draw.rect(surface, theme["far"], (x, 350, 420, 250))
-    for i in range(35):
-        x = (i * 137 - int(camera_x * 0.08)) % SCREEN_W
-        y = 35 + (i * 71) % 245
-        r = 1 + (i % 3 == 0)
-        pygame.draw.circle(surface, theme["accent"], (x, y), r)
+    if theme_name is None:
+        raise ValueError("A stage theme is required to draw its background")
+    background, _ = load_theme_art(theme_name)
+    offset = int(camera_x * THEME_BACKGROUND_SCROLL[theme_name]) % SCREEN_W
+    surface.blit(background, (0, 0), pygame.Rect(offset, 0, SCREEN_W, SCREEN_H))
 
 
-FIRE_MAP_COLORS = {
-    "ground": (53, 29, 34),
-    "platform": (79, 39, 42),
-    "wall": (65, 34, 41),
-}
+def draw_theme_map_tile(surface, rect, kind, tx, ty, theme_name):
+    _, atlas = load_theme_art(theme_name)
+    rows = {"ground": 0, "platform": 1, "wall": 2}
+    source = pygame.Rect(((tx * 7 + ty * 3) % 4) * TILE, rows.get(kind, 2) * TILE, TILE, TILE)
+    surface.blit(atlas, rect, source)
 
-FOREST_MAP_COLORS = {
-    "ground": (18, 48, 45),
-    "platform": (39, 76, 57),
-    "wall": (17, 43, 42),
-}
+
+def draw_theme_hazard(surface, rect, theme_name):
+    _, atlas = load_theme_art(theme_name)
+    sprite = atlas.subsurface((80, 48, 64, 32))
+    if rect.width != 64:
+        sprite = pygame.transform.scale(sprite, (rect.width, 32))
+    surface.blit(sprite, (rect.left, rect.top - 8))
+
+
+def draw_theme_bounce_pad(surface, rect, theme_name):
+    _, atlas = load_theme_art(theme_name)
+    sprite = atlas.subsurface((144, 48, 64, 32))
+    if rect.width != 64:
+        sprite = pygame.transform.scale(sprite, (rect.width, 32))
+    surface.blit(sprite, (rect.left, rect.top - 8))
+
+
+def draw_theme_goal(surface, x, y, theme_name):
+    _, atlas = load_theme_art(theme_name)
+    surface.blit(atlas, (int(x), int(y)), pygame.Rect(208, 48, 32, 64))
+
 
 BLOCK_TYPE_COLORS = {
     "normal": (120, 130, 165),
@@ -1275,199 +1283,101 @@ BLOCK_TYPE_COLORS = {
     "jump": (110, 216, 230),
 }
 
-FIRE_BLOCK_PALETTES = {
-    "normal": {"base": (75, 31, 32), "outline": (37, 21, 28), "edge": (190, 67, 37),
-               "glow": (255, 111, 34), "shine": (255, 202, 105), "shadow": (49, 24, 31)},
-    "climb": {"base": (74, 42, 34), "outline": (37, 21, 28), "edge": (189, 91, 48),
-              "glow": (239, 145, 57), "shine": (255, 211, 121), "shadow": (49, 24, 31)},
-    "bounce": {"base": (105, 47, 28), "outline": (42, 21, 26), "edge": (226, 91, 30),
-               "glow": (255, 157, 43), "shine": (255, 225, 125), "shadow": (55, 25, 28)},
-    "glass": {"base": (55, 38, 53), "outline": (32, 22, 35), "edge": (151, 70, 92),
-              "glow": (222, 92, 111), "shine": (255, 190, 171), "shadow": (39, 25, 38)},
-    "jump": {"base": (83, 37, 38), "outline": (39, 21, 27), "edge": (211, 76, 35),
-             "glow": (255, 132, 42), "shine": (255, 226, 127), "shadow": (49, 24, 31)},
-}
 
-FOREST_BLOCK_PALETTES = {
-    "normal": {"base": (32, 75, 52), "outline": (8, 29, 32), "edge": (78, 142, 75),
-               "glow": (132, 190, 96), "shine": (199, 236, 141), "shadow": (15, 47, 43)},
-    "climb": {"base": (63, 59, 41), "outline": (18, 35, 34), "edge": (87, 133, 67),
-              "glow": (118, 167, 83), "shine": (186, 218, 125), "shadow": (27, 44, 37)},
-    "bounce": {"base": (83, 53, 91), "outline": (35, 28, 48), "edge": (159, 102, 166),
-               "glow": (202, 137, 199), "shine": (246, 202, 232), "shadow": (45, 31, 56)},
-    "glass": {"base": (27, 66, 70), "outline": (12, 34, 39), "edge": (67, 151, 135),
-              "glow": (111, 201, 168), "shine": (190, 245, 204), "shadow": (19, 47, 49)},
-    "jump": {"base": (39, 82, 49), "outline": (12, 34, 31), "edge": (79, 159, 82),
-             "glow": (122, 211, 105), "shine": (205, 255, 145), "shadow": (21, 54, 39)},
-}
+def draw_sky_platform_base(surface, left, top, width):
+    right = left + width
+    center = left + width // 2
+    island = [(left, top + 5), (right, top + 5), (right - 9, top + 20),
+              (center + 3, top + 34), (center - 4, top + 30), (left + 8, top + 19)]
+    pygame.draw.polygon(surface, (45, 63, 87), island)
+    pygame.draw.polygon(surface, (113, 142, 153), island, 1)
+    pygame.draw.polygon(
+        surface, (69, 89, 111),
+        [(left + 4, top + 9), (right - 5, top + 9), (center + 2, top + 18)],
+    )
+    pygame.draw.line(surface, (40, 57, 78), (left + 11, top + 19),
+                     (left + 17, top + 24), 1)
+    pygame.draw.line(surface, (40, 57, 78), (right - 14, top + 17),
+                     (right - 19, top + 23), 1)
 
 
-def draw_fire_map_tile(surface, rect, kind, tx, ty):
-    x, y, width, height = rect
-    color = FIRE_MAP_COLORS.get(kind, FIRE_MAP_COLORS["wall"])
-    pygame.draw.rect(surface, color, rect)
-    pygame.draw.rect(surface, (34, 21, 29), rect, 1)
-    if kind == "ground":
-        pygame.draw.line(surface, (139, 55, 43), (x + 1, y + 1), (x + width - 2, y + 1), 1)
-        crack_x = x + 3 + (tx * 7 + ty * 3) % 8
-        crack_mid = x + 5 + (tx * 11 + ty * 5) % 7
-        pygame.draw.line(surface, (113, 41, 38), (crack_x, y + 4), (crack_mid, y + 8), 2)
-        pygame.draw.line(surface, (236, 89, 39), (crack_x, y + 4), (crack_mid, y + 8), 1)
-        pygame.draw.line(surface, (113, 41, 38), (crack_mid, y + 8), (crack_mid - 2, y + 12), 2)
-        if (tx + ty) % 3 == 0:
-            pygame.draw.rect(surface, (255, 151, 57), (x + 2, y + 13, 3, 1))
+def draw_space_laser(surface, rect, active):
+    emitter = (46, 61, 93)
+    pygame.draw.rect(surface, (16, 23, 47), rect)
+    if active:
+        glow = pygame.Surface((rect.width, rect.height), pygame.SRCALPHA)
+        glow.fill((255, 55, 142, 38))
+        surface.blit(glow, rect.topleft)
+        for offset, alpha_color in ((-3, (255, 78, 159)), (0, (255, 199, 236)), (3, (255, 78, 159))):
+            x = rect.centerx + offset
+            pygame.draw.line(surface, alpha_color, (x, rect.top + 10), (x, rect.bottom - 10), 2 if offset == 0 else 1)
+        pygame.draw.line(surface, (255, 129, 195), (rect.left + 3, rect.top + 14),
+                         (rect.right - 3, rect.top + 14), 1)
+        pygame.draw.line(surface, (255, 129, 195), (rect.left + 3, rect.bottom - 14),
+                         (rect.right - 3, rect.bottom - 14), 1)
     else:
-        pygame.draw.line(surface, (205, 83, 48), (x + 1, y + 1), (x + width - 2, y + 1), 1)
-        pygame.draw.line(surface, (43, 24, 31), (x + 1, y + height - 2), (x + width - 2, y + height - 2), 1)
-        chip_x = x + 4 + (tx * 5 + ty * 7) % 7
-        pygame.draw.rect(surface, (235, 113, 53), (chip_x, y + 4, 2, 1))
+        pygame.draw.line(surface, (70, 91, 128), (rect.centerx, rect.top + 9),
+                         (rect.centerx, rect.bottom - 9), 1)
+        pygame.draw.circle(surface, (105, 141, 177), rect.center, 2)
 
-
-def draw_forest_map_tile(surface, rect, kind, tx, ty):
-    x, y, width, height = rect
-    color = FOREST_MAP_COLORS.get(kind, FOREST_MAP_COLORS["wall"])
-    pygame.draw.rect(surface, color, rect)
-    pygame.draw.rect(surface, (8, 29, 32), rect, 1)
-    if kind == "ground":
-        pygame.draw.line(surface, (68, 127, 75), (x + 1, y + 1), (x + width - 2, y + 1), 2)
-        moss_x = x + 2 + (tx * 5 + ty * 3) % 8
-        pygame.draw.rect(surface, (103, 163, 83), (moss_x, y + 3, 3, 2))
-        if (tx + ty) % 2 == 0:
-            pygame.draw.rect(surface, (43, 98, 65), (x + 9, y + 11, 4, 2))
-    else:
-        pygame.draw.line(surface, (81, 135, 77), (x + 1, y + 1), (x + width - 2, y + 1), 1)
-        pygame.draw.line(surface, (10, 32, 34), (x + 2, y + height - 2), (x + width - 2, y + height - 2), 1)
-        grain_x = x + 4 + (tx * 3 + ty * 7) % 8
-        pygame.draw.line(surface, (30, 66, 52), (grain_x, y + 4), (grain_x + 2, y + 12), 1)
+    pygame.draw.rect(surface, emitter, (rect.left - 4, rect.top - 3, rect.width + 8, 8), border_radius=2)
+    pygame.draw.rect(surface, (93, 132, 174), (rect.left - 4, rect.top - 3, rect.width + 8, 8), 1, border_radius=2)
+    pygame.draw.rect(surface, emitter, (rect.left - 4, rect.bottom - 5, rect.width + 8, 8), border_radius=2)
+    pygame.draw.rect(surface, (93, 132, 174), (rect.left - 4, rect.bottom - 5, rect.width + 8, 8), 1, border_radius=2)
+    indicator = (255, 107, 177) if active else (94, 210, 218)
+    pygame.draw.circle(surface, indicator, (rect.centerx, rect.top + 1), 2)
+    pygame.draw.circle(surface, indicator, (rect.centerx, rect.bottom - 1), 2)
 
 
 def draw_type_block(surface, rect, block_type, theme_name=None):
-    if theme_name not in ("fire", "forest"):
+    if theme_name not in THEME_NAMES:
         pygame.draw.rect(surface, BLOCK_TYPE_COLORS.get(block_type, BLOCK_TYPE_COLORS["normal"]), rect)
         pygame.draw.rect(surface, (35, 45, 65), rect, 1)
         return
-
-    palettes = FIRE_BLOCK_PALETTES if theme_name == "fire" else FOREST_BLOCK_PALETTES
-    palette = palettes.get(block_type, palettes["normal"])
-    pygame.draw.rect(surface, palette["outline"], rect)
-    inner = rect.inflate(-2, -2)
-    pygame.draw.rect(surface, palette["base"], inner)
-    pygame.draw.line(surface, palette["edge"], (inner.left, inner.top), (inner.right - 1, inner.top), 1)
-    pygame.draw.line(surface, palette["shadow"], (inner.left, inner.bottom - 1),
-                     (inner.right - 1, inner.bottom - 1), 1)
-
-    left, top = inner.left, inner.top
-    right, bottom = inner.right - 1, inner.bottom - 1
-    center_x, center_y = inner.center
-    if theme_name == "forest" and block_type == "normal":
-        pygame.draw.line(surface, palette["glow"], (left + 2, center_y), (center_x, top + 3), 2)
-        pygame.draw.line(surface, palette["glow"], (center_x, top + 3), (right - 2, center_y), 2)
-        pygame.draw.line(surface, palette["shine"], (center_x, top + 4), (center_x, bottom - 2), 1)
-    elif theme_name == "forest" and block_type == "bounce":
-        pygame.draw.line(surface, palette["glow"], (left + 2, center_y - 2), (center_x, center_y + 2), 2)
-        pygame.draw.line(surface, palette["glow"], (center_x, center_y + 2), (right - 2, center_y - 2), 2)
-        pygame.draw.circle(surface, palette["shine"], (center_x, top + 3), 2)
-    elif theme_name == "forest" and block_type == "jump":
-        arrow = [(center_x, top + 2), (right - 3, center_y), (center_x + 2, center_y),
-                 (center_x + 2, bottom - 2), (center_x - 2, bottom - 2),
-                 (center_x - 2, center_y), (left + 3, center_y)]
-        pygame.draw.polygon(surface, palette["glow"], arrow)
-        pygame.draw.line(surface, palette["shine"], (center_x, top + 3), (center_x, center_y + 1), 1)
-    elif block_type == "normal":
-        pygame.draw.line(surface, palette["glow"], (left + 3, top + 2), (center_x, center_y), 2)
-        pygame.draw.line(surface, palette["glow"], (center_x, center_y), (right - 2, bottom - 2), 2)
-        pygame.draw.line(surface, palette["shine"], (left + 3, top + 2), (center_x - 1, center_y - 1), 1)
-    elif block_type == "climb":
-        pygame.draw.line(surface, palette["edge"], (left + 3, top + 2), (left + 3, bottom - 2), 1)
-        pygame.draw.line(surface, palette["edge"], (right - 3, top + 2), (right - 3, bottom - 2), 1)
-        for rung_y in range(top + 4, bottom - 1, 4):
-            pygame.draw.line(surface, palette["shine"], (left + 4, rung_y), (right - 4, rung_y), 1)
-    elif block_type == "bounce":
-        pygame.draw.line(surface, palette["glow"], (left + 2, center_y - 2), (center_x, center_y + 2), 2)
-        pygame.draw.line(surface, palette["glow"], (center_x, center_y + 2), (right - 2, center_y - 2), 2)
-        pygame.draw.line(surface, palette["shine"], (left + 3, center_y - 2), (center_x, center_y + 1), 1)
-    elif block_type == "glass":
-        diamond = [(center_x, top + 2), (right - 2, center_y), (center_x, bottom - 2), (left + 2, center_y)]
-        pygame.draw.polygon(surface, palette["edge"], diamond, 1)
-        pygame.draw.line(surface, palette["shine"], (left + 4, top + 3), (center_x - 1, top + 7), 1)
-    elif block_type == "jump":
-        arrow = [(center_x, top + 2), (right - 3, center_y), (center_x + 2, center_y),
-                 (center_x + 2, bottom - 2), (center_x - 2, bottom - 2),
-                 (center_x - 2, center_y), (left + 3, center_y)]
-        pygame.draw.polygon(surface, palette["glow"], arrow)
-        pygame.draw.line(surface, palette["shine"], (center_x, top + 3), (center_x, center_y + 1), 1)
+    _, atlas = load_theme_art(theme_name)
+    columns = {"normal": 0, "climb": 1, "bounce": 2, "glass": 3, "jump": 4}
+    source = pygame.Rect(columns.get(block_type, 0) * TILE, 48, TILE, TILE)
+    surface.blit(atlas, rect, source)
 
 
-def draw_fire_goal(surface, x, y):
-    left, top = int(x), int(y)
-    right, bottom = left + TILE * 2 - 1, top + TILE * 4 - 1
-    center_x = left + TILE
-
-    frame = [
-        (left + 2, bottom - 1), (left + 2, top + 19), (left + 6, top + 8),
-        (center_x, top + 2), (right - 6, top + 8), (right - 2, top + 19),
-        (right - 2, bottom - 1),
+def draw_toy_bounce_pad(surface, rect, now):
+    pygame.draw.rect(surface, (91, 56, 76), rect)
+    pygame.draw.rect(surface, (216, 138, 150), rect, 1)
+    pygame.draw.line(surface, (255, 211, 142), (rect.left + 3, rect.top + 2),
+                     (rect.right - 3, rect.top + 2), 2)
+    center_x = rect.centerx
+    coil = [
+        (center_x - 6, rect.top + 4), (center_x + 6, rect.top + 6),
+        (center_x - 6, rect.top + 9), (center_x + 6, rect.top + 12),
+        (center_x - 5, rect.bottom - 3),
     ]
-    pygame.draw.polygon(surface, (40, 20, 28), frame)
-    pygame.draw.polygon(surface, (143, 57, 42), frame, 2)
+    pygame.draw.lines(surface, (103, 55, 81), False, coil, 5)
+    pygame.draw.lines(surface, (255, 205, 128), False, coil, 2)
+    orb_y = rect.top - 8
+    orb_radius = 5 + int(now * 3) % 2
+    pygame.draw.circle(surface, (192, 106, 101), (center_x, orb_y), orb_radius + 2)
+    pygame.draw.circle(surface, (255, 194, 110), (center_x, orb_y), orb_radius)
+    pygame.draw.circle(surface, (255, 239, 191), (center_x - 1, orb_y - 1), 2)
 
-    opening = [
-        (left + 8, bottom - 5), (left + 8, top + 20), (left + 11, top + 13),
-        (center_x, top + 8), (right - 11, top + 13), (right - 8, top + 20),
-        (right - 8, bottom - 5),
+
+def draw_space_bounce_pad(surface, rect, now):
+    pygame.draw.rect(surface, (22, 38, 67), rect)
+    pygame.draw.rect(surface, (93, 145, 187), rect, 1)
+    pygame.draw.line(surface, SPACE_CYAN, (rect.left + 3, rect.top + 2),
+                     (rect.right - 3, rect.top + 2), 2)
+    center_x = rect.centerx
+    coil = [
+        (center_x - 6, rect.top + 4), (center_x + 6, rect.top + 7),
+        (center_x - 6, rect.top + 10), (center_x + 6, rect.top + 13),
+        (center_x - 4, rect.bottom - 3),
     ]
-    pygame.draw.polygon(surface, (92, 29, 38), opening)
-    pygame.draw.polygon(surface, (229, 91, 42), opening, 1)
-
-    flame = [
-        (center_x, top + 19), (center_x + 4, top + 28), (center_x + 2, top + 32),
-        (center_x + 5, top + 39), (center_x, top + 48), (center_x - 5, top + 39),
-        (center_x - 2, top + 32), (center_x - 4, top + 28),
-    ]
-    pygame.draw.polygon(surface, (255, 118, 42), flame)
-    pygame.draw.polygon(surface, (255, 218, 112),
-                        [(center_x, top + 26), (center_x + 2, top + 32),
-                         (center_x, top + 40), (center_x - 2, top + 32)])
-    pygame.draw.rect(surface, (193, 76, 45), (left + 3, bottom - 3, TILE * 2 - 6, 3))
-    for side_x in (left + 4, right - 5):
-        pygame.draw.rect(surface, (255, 177, 75), (side_x, top + 27, 2, 2))
-        pygame.draw.rect(surface, (255, 177, 75), (side_x, top + 39, 2, 2))
-
-
-def draw_forest_goal(surface, x, y):
-    left, top = int(x), int(y)
-    right, bottom = left + TILE * 2 - 1, top + TILE * 4 - 1
-    center_x = left + TILE
-
-    frame = [
-        (left + 2, bottom - 1), (left + 2, top + 19), (left + 7, top + 8),
-        (center_x, top + 2), (right - 7, top + 8), (right - 2, top + 19),
-        (right - 2, bottom - 1),
-    ]
-    pygame.draw.polygon(surface, (20, 43, 41), frame)
-    pygame.draw.polygon(surface, (76, 129, 72), frame, 2)
-
-    opening = [
-        (left + 8, bottom - 5), (left + 8, top + 20), (left + 11, top + 13),
-        (center_x, top + 8), (right - 11, top + 13), (right - 8, top + 20),
-        (right - 8, bottom - 5),
-    ]
-    pygame.draw.polygon(surface, (5, 28, 33), opening)
-    pygame.draw.polygon(surface, (72, 196, 128), opening, 1)
-
-    arrow = [
-        (center_x - 6, top + 28), (center_x + 2, top + 28),
-        (center_x + 2, top + 24), (center_x + 8, top + 32),
-        (center_x + 2, top + 40), (center_x + 2, top + 36),
-        (center_x - 6, top + 36),
-    ]
-    pygame.draw.polygon(surface, (85, 237, 161), arrow)
-    pygame.draw.line(surface, (179, 255, 205), (left + 5, top + 25), (left + 5, bottom - 6), 1)
-    pygame.draw.line(surface, (42, 93, 64), (right - 5, top + 25), (right - 5, bottom - 6), 2)
-    pygame.draw.rect(surface, (57, 118, 71), (left + 3, bottom - 3, TILE * 2 - 6, 3))
-    for moss_y in (top + 17, top + 43):
-        pygame.draw.rect(surface, (137, 196, 93), (left + 3, moss_y, 3, 2))
-        pygame.draw.rect(surface, (137, 196, 93), (right - 5, moss_y, 3, 2))
+    pygame.draw.lines(surface, (30, 45, 80), False, coil, 5)
+    pygame.draw.lines(surface, (113, 226, 238), False, coil, 2)
+    pulse_y = rect.top - 7 - int(now * 5) % 3
+    pygame.draw.polygon(surface, (58, 108, 155),
+                        [(center_x, pulse_y - 5), (center_x + 5, pulse_y),
+                         (center_x, pulse_y + 5), (center_x - 5, pulse_y)])
+    pygame.draw.circle(surface, (225, 255, 255), (center_x, pulse_y), 2)
 
 
 def get_player_ball_sprite(size):
@@ -1543,76 +1453,46 @@ def draw_skill_symbol(surface, kind):
 
 
 def draw_world(surface, world, camera_x, now, build_preview=None):
-    theme = THEMES[world.stage["theme"]]
-    fire_theme = world.stage["theme"] == "fire"
-    forest_theme = world.stage["theme"] == "forest"
-    draw_background(surface, camera_x, theme, world.stage["theme"])
+    theme_name = world.stage["theme"]
+    theme = THEMES[theme_name]
+    style = THEME_UI.get(theme_name)
+    themed = style is not None
+    ocean_theme = theme_name == "ocean"
+    sky_theme = theme_name == "sky"
+    toy_theme = theme_name == "toy"
+    space_theme = theme_name == "space"
+    draw_background(surface, camera_x, theme, theme_name)
 
     for (tx, ty), kind in world.grid.items():
         sx = tx * TILE - camera_x
-        sy = ty * TILE
         if sx < -TILE or sx > SCREEN_W:
             continue
-        if fire_theme:
-            draw_fire_map_tile(surface, (int(sx), sy, TILE, TILE), kind, tx, ty)
-        elif forest_theme:
-            draw_forest_map_tile(surface, (int(sx), sy, TILE, TILE), kind, tx, ty)
-        else:
-            color = theme["ground"] if kind == "ground" else theme["top"]
-            pygame.draw.rect(surface, color, (sx, sy, TILE, TILE))
-            if kind == "ground":
-                pygame.draw.line(surface, theme["top"], (sx, sy), (sx + TILE, sy), 2)
-            else:
-                pygame.draw.rect(surface, (255, 255, 255), (sx + 2, sy + 2, TILE - 4, 2))
+        draw_theme_map_tile(surface, (int(sx), ty * TILE, TILE, TILE), kind, tx, ty, world.stage["theme"])
+
+    if sky_theme:
+        platform_rows = {}
+        for tx, ty in world.grid:
+            if world.grid[(tx, ty)] == "platform":
+                platform_rows.setdefault(ty, []).append(tx)
+        for ty, positions in platform_rows.items():
+            positions.sort()
+            start_tx = previous_tx = positions[0]
+            for tx in positions[1:] + [None]:
+                if tx is None or tx != previous_tx + 1:
+                    island_x = start_tx * TILE - camera_x
+                    island_width = (previous_tx - start_tx + 1) * TILE
+                    if island_x + island_width >= 0 and island_x <= SCREEN_W:
+                        draw_sky_platform_base(surface, island_x, ty * TILE, island_width)
+                    if tx is None:
+                        break
+                    start_tx = tx
+                previous_tx = tx
 
     for hazard in world.hazards:
         r = hazard.move(-camera_x, 0)
         if r.right < 0 or r.left > SCREEN_W:
             continue
-        if fire_theme:
-            base = pygame.Rect(r.left, r.bottom - 5, r.width, 5)
-            pygame.draw.rect(surface, (49, 24, 31), base)
-            pygame.draw.line(surface, (220, 91, 43), (base.left, base.top), (base.right - 1, base.top), 1)
-            pygame.draw.line(surface, (91, 47, 43), (base.left, base.bottom - 1), (base.right - 1, base.bottom - 1), 1)
-
-            spike_count = max(1, (r.width + 5) // 12)
-            for index in range(spike_count):
-                left = r.left + index * r.width // spike_count
-                right = r.left + (index + 1) * r.width // spike_count - 1
-                inset = max(1, (right - left) // 6)
-                tip_x = (left + right) // 2
-                outline = [(tip_x, r.top - 5), (left + inset, base.top), (right - inset, base.top)]
-                pygame.draw.polygon(surface, (73, 29, 30), outline)
-                pygame.draw.polygon(surface, (255, 111, 34),
-                                    [(tip_x, r.top - 3), (left + inset + 2, base.top - 1),
-                                     (right - inset - 2, base.top - 1)])
-                pygame.draw.polygon(surface, (255, 202, 105),
-                                    [(tip_x, r.top - 3), (tip_x - 1, r.top + 5),
-                                     (left + inset + 3, base.top - 1)])
-            for x in range(base.left + 5, base.right - 2, 16):
-                pygame.draw.rect(surface, (205, 107, 62), (x, base.top + 2, 2, 2))
-        elif forest_theme:
-            base = pygame.Rect(r.left, r.bottom - 5, r.width, 5)
-            pygame.draw.rect(surface, (13, 47, 42), base)
-            pygame.draw.line(surface, (65, 145, 83), (base.left, base.top), (base.right - 1, base.top), 1)
-            spike_count = max(1, (r.width + 5) // 12)
-            for index in range(spike_count):
-                left = r.left + index * r.width // spike_count
-                right = r.left + (index + 1) * r.width // spike_count - 1
-                inset = max(1, (right - left) // 6)
-                tip_x = (left + right) // 2
-                points = [(tip_x, r.top - 5), (left + inset, base.top), (right - inset, base.top)]
-                pygame.draw.polygon(surface, (47, 34, 57), points)
-                pygame.draw.polygon(surface, (194, 125, 196),
-                                    [(tip_x, r.top - 3), (left + inset + 2, base.top - 1),
-                                     (right - inset - 2, base.top - 1)])
-                pygame.draw.line(surface, (248, 200, 220), (tip_x, r.top - 3),
-                                 (left + inset + 3, base.top - 1), 1)
-        else:
-            pygame.draw.rect(surface, theme["hazard"], r)
-            for x in range(r.left, r.right, 12):
-                pygame.draw.polygon(surface, (255, 220, 150),
-                                    [(x, r.top + 4), (x + 6, r.top - 7), (x + 12, r.top + 4)])
+        draw_theme_hazard(surface, r, world.stage["theme"])
 
     for structure, rect in world.block_rects():
         r = rect.move(-camera_x, 0)
@@ -1641,40 +1521,58 @@ def draw_world(surface, world, camera_x, now, build_preview=None):
 
     for switch in world.switches:
         r = switch["rect"].move(-camera_x, 0)
-        pygame.draw.rect(surface, (95, 235, 180) if switch["activated"] else (230, 205, 75), r)
-        pygame.draw.circle(surface, (245, 255, 225), r.center, 4)
+        if ocean_theme:
+            color = (116, 231, 220) if switch["activated"] else (255, 112, 163)
+            pygame.draw.rect(surface, (8, 39, 53), r)
+            pygame.draw.rect(surface, (45, 122, 136), r, 1)
+            pygame.draw.circle(surface, color, r.center, 5, 1)
+            pygame.draw.circle(surface, (211, 255, 241), r.center, 2)
+            pygame.draw.line(surface, color, (r.left + 3, r.bottom - 3), (r.right - 3, r.bottom - 3), 1)
+        else:
+            pygame.draw.rect(surface, (95, 235, 180) if switch["activated"] else (230, 205, 75), r)
+            pygame.draw.circle(surface, (245, 255, 225), r.center, 4)
     for gate in world.gates:
         r = gate.move(-camera_x, 0)
-        pygame.draw.rect(surface, (115, 205, 220), r)
-        for yy in range(r.top, r.bottom, 18):
-            pygame.draw.line(surface, (35, 75, 105), (r.left, yy), (r.right, yy), 3)
+        if ocean_theme:
+            pygame.draw.rect(surface, (5, 30, 43), r)
+            pygame.draw.rect(surface, (64, 162, 166), r, 2)
+            for xx in range(r.left + 5, r.right, 10):
+                pygame.draw.line(surface, (101, 204, 194), (xx, r.top + 2), (xx, r.bottom - 2), 2)
+            for yy in range(r.top + 12, r.bottom, 32):
+                pygame.draw.line(surface, (25, 82, 98), (r.left + 2, yy), (r.right - 2, yy), 1)
+            pygame.draw.circle(surface, (255, 112, 163), r.center, 5, 1)
+        else:
+            pygame.draw.rect(surface, (115, 205, 220), r)
+            for yy in range(r.top, r.bottom, 18):
+                pygame.draw.line(surface, (35, 75, 105), (r.left, yy), (r.right, yy), 3)
     for pad in world.bounce_pads:
         r = pad.move(-camera_x, 0)
-        pygame.draw.rect(surface, (255, 190, 65), r)
-        pygame.draw.line(surface, (255, 245, 185), (r.left + 4, r.top + 3), (r.right - 4, r.top + 3), 3)
+        if r.right < 0 or r.left > SCREEN_W:
+            continue
+        if world.stage["theme"] == "toy":
+            draw_toy_bounce_pad(surface, r, now)
+        elif world.stage["theme"] == "space":
+            draw_space_bounce_pad(surface, r, now)
+        else:
+            draw_theme_bounce_pad(surface, r, world.stage["theme"])
     for item in world.timed_hazards:
         r = item["rect"].move(-camera_x, 0)
         active = (now + item["offset"]) % item["period"] < item["active_time"]
-        pygame.draw.rect(surface, (255, 65, 115) if active else (70, 95, 125), r)
+        if space_theme:
+            draw_space_laser(surface, r, active)
+        else:
+            pygame.draw.rect(surface, (255, 65, 115) if active else (70, 95, 125), r)
 
     for section in world.collapse_sections:
         if section["dropped"]:
             continue
         r = world.floor_rect(section, (WORLD_ROWS - GROUND_ROW) * TILE).move(-camera_x, 0)
-        if fire_theme:
-            floor_color = FIRE_MAP_COLORS["ground"]
-        elif forest_theme:
-            floor_color = FOREST_MAP_COLORS["ground"]
-        else:
-            floor_color = theme["ground"]
+        floor_color = THEME_MAP_COLORS[world.stage["theme"]]["ground"]
         pygame.draw.rect(surface, floor_color, r)
         warn = section["drop_at"] is not None
-        if fire_theme:
-            edge_color = (255, 111, 34) if warn else (139, 55, 43)
-        elif forest_theme:
-            edge_color = (194, 125, 196) if warn else (68, 127, 75)
-        else:
-            edge_color = theme["hazard"] if warn else theme["top"]
+        collapse_colors = style.get("collapse") if style else None
+        edge_color = (collapse_colors[0 if warn else 1] if collapse_colors
+                      else theme["hazard"] if warn else theme["top"])
         pygame.draw.line(surface, edge_color,
                          (r.left, r.top), (r.right, r.top), 3)
         if not warn:
@@ -1683,25 +1581,37 @@ def draw_world(surface, world, camera_x, now, build_preview=None):
 
     start_x = 2 * TILE - camera_x
     start_y = world.stage.get("start_y", GROUND_ROW - 3) * TILE
-    pygame.draw.rect(surface, (90, 220, 145), (start_x, start_y, 8, 3 * TILE))
+    if ocean_theme:
+        pygame.draw.rect(surface, (16, 86, 100), (start_x, start_y, 9, 3 * TILE))
+        pygame.draw.rect(surface, (116, 231, 220), (start_x, start_y, 2, 3 * TILE))
+        draw_text(surface, "START", THEME_FONTS["ocean"][2], (177, 255, 235), start_x - 8, start_y - 19)
+    elif sky_theme:
+        pygame.draw.rect(surface, (54, 72, 91), (start_x, start_y, 9, 3 * TILE))
+        pygame.draw.rect(surface, (239, 249, 226), (start_x, start_y, 2, 3 * TILE))
+        draw_text(surface, "START", THEME_FONTS["sky"][2], (255, 255, 239), start_x - 8, start_y - 19)
+    elif toy_theme:
+        pygame.draw.rect(surface, (92, 56, 76), (start_x, start_y, 10, 3 * TILE))
+        pygame.draw.rect(surface, (242, 188, 132), (start_x, start_y, 2, 3 * TILE))
+        draw_text(surface, "START", THEME_FONTS["toy"][2], (255, 239, 203), start_x - 8, start_y - 19)
+    elif space_theme:
+        pygame.draw.rect(surface, (24, 42, 72), (start_x, start_y, 10, 3 * TILE))
+        pygame.draw.rect(surface, SPACE_CYAN, (start_x, start_y, 2, 3 * TILE))
+        draw_text(surface, "START", THEME_FONTS["space"][2], (139, 255, 238), start_x - 8, start_y - 19)
+    else:
+        pygame.draw.rect(surface, (90, 220, 145), (start_x, start_y, 8, 3 * TILE))
     goal_x = world.stage["goal"] * TILE - camera_x
     goal_y = world.stage.get("goal_y", GROUND_ROW - 4) * TILE
-    if fire_theme:
-        draw_fire_goal(surface, goal_x, goal_y)
-    elif forest_theme:
-        draw_forest_goal(surface, goal_x, goal_y)
-    else:
-        pygame.draw.rect(surface, (255, 220, 80), (goal_x, goal_y, TILE * 2, TILE * 4), 3)
-    themed_goal = fire_theme or forest_theme
-    goal_font = FIRE_HUD_SMALL if themed_goal else SMALL
-    goal_color = FIRE_IVORY if fire_theme else ((175, 255, 207) if forest_theme else WHITE)
+    draw_theme_goal(surface, goal_x, goal_y, world.stage["theme"])
+    goal_font = style["fonts"][2] if style else SMALL
+    goal_color = style["goal"] if style else WHITE
+    themed_goal = themed
     draw_text(surface, "EXIT" if themed_goal else "GOAL", goal_font, goal_color, goal_x - 4, goal_y - 23)
 
     if build_preview:
         cells, valid, block_type = build_preview
         for tx, ty in cells:
             rect = pygame.Rect(tx * TILE - camera_x, ty * TILE, TILE, TILE)
-            if valid and (fire_theme or forest_theme):
+            if valid and themed:
                 draw_type_block(surface, rect, block_type, world.stage["theme"])
             else:
                 color = BLOCK_TYPE_COLORS.get(block_type, BLOCK_TYPE_COLORS["normal"]) if valid else (235, 85, 85)
@@ -1741,29 +1651,22 @@ def draw_minimap(surface, world, camera_x, cursor_tx=None, player=None):
         base = pygame.Surface((mw, mh), pygame.SRCALPHA)
         base.fill((8, 12, 24, 205))
         for (tx, ty), kind in world.grid.items():
-            if world.stage["theme"] == "fire":
-                c = FIRE_MAP_COLORS.get(kind, FIRE_MAP_COLORS["wall"])
-            elif world.stage["theme"] == "forest":
-                c = FOREST_MAP_COLORS.get(kind, FOREST_MAP_COLORS["wall"])
-            else:
-                c = theme["ground"] if kind == "ground" else theme["top"]
+            tile_colors = THEME_MAP_COLORS[world.stage["theme"]]
+            c = tile_colors.get(kind, tile_colors["wall"])
             base.fill(c, (int(tx * TILE * scale), int(ty * TILE * scale),
                           max(1, int(TILE * scale) + 1), max(1, int(TILE * scale) + 1)))
         for hz in world.hazards:
             base.fill(theme["hazard"], (int(hz.x * scale), int(hz.y * scale), max(1, int(hz.w * scale)), 2))
         for pad in world.bounce_pads:
-            base.fill((255, 190, 65), (int(pad.x * scale), int(pad.y * scale), max(2, int(pad.w * scale)), 2))
+            pad_color = SPACE_CYAN if world.stage["theme"] == "space" else (255, 190, 65)
+            base.fill(pad_color, (int(pad.x * scale), int(pad.y * scale), max(2, int(pad.w * scale)), 2))
         for item in world.timed_hazards:
             r = item["rect"]
-            base.fill((255, 65, 115), (int(r.x * scale), int(r.y * scale), 2, int(r.h * scale)))
+            laser_color = SPACE_ROSE if world.stage["theme"] == "space" else (255, 65, 115)
+            base.fill(laser_color, (int(r.x * scale), int(r.y * scale), 2, int(r.h * scale)))
         gx = int(world.stage["goal"] * TILE * scale)
         gy = int(world.stage.get("goal_y", GROUND_ROW - 4) * TILE * scale)
-        if world.stage["theme"] == "fire":
-            goal_color = (255, 118, 42)
-        elif world.stage["theme"] == "forest":
-            goal_color = (85, 237, 161)
-        else:
-            goal_color = (255, 220, 80)
+        goal_color = THEME_UI.get(world.stage["theme"], DEFAULT_THEME_UI)["minimap_goal"]
         base.fill(goal_color, (gx, gy, 3, max(4, int(4 * TILE * scale))))
         world._mini = base
     surface.blit(world._mini, (x0, y0))
@@ -1784,24 +1687,15 @@ def draw_minimap(surface, world, camera_x, cursor_tx=None, player=None):
 
 
 def draw_hud(surface, stage, phase, selected_type, pieces_left, progress=0.0, elapsed=0.0, player=None, skill_uses=None):
-    fire_theme = stage.get("theme") == "fire"
-    forest_theme = stage.get("theme") == "forest"
-    themed = fire_theme or forest_theme
-    title_font = FIRE_HUD_TITLE if themed else FONT
-    text_font = FIRE_HUD_TEXT if themed else SMALL
-    small_font = FIRE_HUD_SMALL if themed else SMALL
-    title_color = FIRE_IVORY if fire_theme else ((198, 255, 215) if forest_theme else WHITE)
+    style = THEME_UI.get(stage.get("theme"), DEFAULT_THEME_UI)
+    themed = stage.get("theme") in THEME_UI
+    title_font, text_font, small_font, _ = style["fonts"]
+    title_color, muted_color, accent_color = style["title"], style["muted"], style["accent"]
     text_color = title_color
-    muted_color = FIRE_MUTED if fire_theme else ((146, 205, 176) if forest_theme else MUTED)
-    accent_color = FIRE_GOLD if fire_theme else ((104, 255, 173) if forest_theme else YELLOW)
-
-    panel_color = (24, 14, 22) if fire_theme else ((7, 26, 29) if forest_theme else (10, 15, 28))
-    pygame.draw.rect(surface, panel_color, (0, 0, SCREEN_W, 54))
+    pygame.draw.rect(surface, style["panel"], (0, 0, SCREEN_W, 54))
     if themed:
-        edge_color = (111, 43, 39) if fire_theme else (39, 106, 82)
-        shadow_color = (104, 39, 34) if fire_theme else (9, 42, 37)
-        pygame.draw.line(surface, edge_color, (0, 52), (SCREEN_W, 52), 2)
-        draw_text(surface, stage["name"], title_font, shadow_color, 19, 10)
+        pygame.draw.line(surface, style["edge"], (0, 52), (SCREEN_W, 52), 2)
+        draw_text(surface, stage["name"], title_font, style["shadow"], 19, 10)
         draw_text(surface, stage["name"], title_font, title_color, 17, 8)
     else:
         draw_text(surface, stage["name"], title_font, title_color, 18, 13)
@@ -1816,7 +1710,7 @@ def draw_hud(surface, stage, phase, selected_type, pieces_left, progress=0.0, el
                   small_font, muted_color, 18, SCREEN_H - 28)
     else:
         if player:
-            draw_text(surface, f"HP {player.hp}", small_font, accent_color if fire_theme else WHITE, 18, 36)
+            draw_text(surface, f"HP {player.hp}", small_font, accent_color if stage.get("theme") == "fire" else WHITE, 18, 36)
             held = []
             if player.has_djump:
                 held.append("더블점프")
@@ -1827,15 +1721,12 @@ def draw_hud(surface, stage, phase, selected_type, pieces_left, progress=0.0, el
         draw_text(surface, "A/D 이동 · Space 점프/벽 상승 · Ctrl 하강 · 반대 방향키로 벽타기 해제 · Q 파괴 · E 생성 · R 재시작",
                   small_font, muted_color, 18, SCREEN_H - 28)
         bar = pygame.Rect(SCREEN_W - 330, 20, 220, 14)
-        bar_color = (57, 28, 36) if fire_theme else ((17, 56, 48) if forest_theme else (38, 51, 78))
-        fill_color = FIRE_GOLD if fire_theme else ((104, 255, 173) if forest_theme else YELLOW)
-        pygame.draw.rect(surface, bar_color, bar, border_radius=7)
+        pygame.draw.rect(surface, style["bar"], bar, border_radius=7)
         if themed:
-            outline_color = (142, 70, 47) if fire_theme else (60, 143, 100)
-            pygame.draw.rect(surface, outline_color, bar, 1, border_radius=7)
+            pygame.draw.rect(surface, style["outline"], bar, 1, border_radius=7)
         fill = bar.copy()
         fill.width = int(bar.width * clamp(progress, 0, 1))
-        pygame.draw.rect(surface, fill_color, fill, border_radius=7)
+        pygame.draw.rect(surface, accent_color, fill, border_radius=7)
         draw_text(surface, f"{int(progress * 100)}%  {int(elapsed) // 60}:{int(elapsed) % 60:02d}",
                   small_font, text_color, bar.right + 10, 17)
         if skill_uses:
@@ -1848,41 +1739,28 @@ def draw_end_overlay(surface, won, theme_name=None, clear_time=None, best_time=N
     overlay = pygame.Surface((SCREEN_W, SCREEN_H), pygame.SRCALPHA)
     overlay.fill((5, 8, 18, 190))
     surface.blit(overlay, (0, 0))
-    fire_theme = theme_name == "fire"
-    forest_theme = theme_name == "forest"
-    themed = fire_theme or forest_theme
-    if fire_theme:
-        accent = FIRE_GOLD
-        border = (142, 70, 47)
-    elif forest_theme:
-        accent = (104, 255, 173)
-        border = (60, 143, 100)
-    else:
-        accent = (116, 231, 183)
-        border = (60, 132, 110)
+    style = THEME_UI.get(theme_name, DEFAULT_THEME_UI)
+    themed = theme_name in THEME_UI
+    accent = style["accent"] if themed else (116, 231, 183)
+    border = style["border"]
 
     if not won:
-        title_font = FIRE_END_TITLE if themed else BIG
-        title_color = (255, 120, 86) if fire_theme else (
-            (255, 139, 158) if forest_theme else (255, 110, 100)
-        )
+        title_font = style["fonts"][3]
         if themed:
-            shadow_color = (104, 39, 34) if fire_theme else (9, 42, 37)
-            draw_text(surface, "GAME OVER", title_font, shadow_color,
+            draw_text(surface, "GAME OVER", title_font, style["shadow"],
                       SCREEN_W // 2 + 2, SCREEN_H // 2 - 33, True)
-        draw_text(surface, "GAME OVER", title_font, title_color,
+        draw_text(surface, "GAME OVER", title_font, style["failure"],
                   SCREEN_W // 2, SCREEN_H // 2 - 35, True)
         draw_text(surface, "R: 다시 시도  |  Esc: 종료",
-                  FIRE_HUD_TEXT if themed else FONT, WHITE, SCREEN_W // 2, SCREEN_H // 2 + 28, True)
+                  style.get("body", style["fonts"][1]),
+                  WHITE, SCREEN_W // 2, SCREEN_H // 2 + 28, True)
         return
 
     panel = pygame.Rect(175, 88, 770, 550)
-    pygame.draw.rect(surface, (11, 17, 33), panel, border_radius=14)
-    pygame.draw.rect(surface, border, panel, 1, border_radius=14)
+    draw_framed_rect(surface, panel, (11, 17, 33), border, 14)
 
     badge = pygame.Rect(SCREEN_W // 2 - 25, 112, 50, 50)
-    pygame.draw.rect(surface, (20, 27, 47), badge, border_radius=8)
-    pygame.draw.rect(surface, border, badge, 1, border_radius=8)
+    draw_framed_rect(surface, badge, (20, 27, 47), border, 8)
     cx, cy = badge.center
     pygame.draw.polygon(surface, accent,
                         [(cx - 8, cy - 11), (cx + 8, cy - 11), (cx + 6, cy + 1),
@@ -1894,20 +1772,18 @@ def draw_end_overlay(surface, won, theme_name=None, clear_time=None, best_time=N
     pygame.draw.line(surface, accent, (cx, cy + 6), (cx, cy + 12), 2)
     pygame.draw.line(surface, accent, (cx - 7, cy + 13), (cx + 7, cy + 13), 2)
 
-    title_font = FIRE_END_TITLE if themed else BIG
-    body_font = FIRE_HUD_TEXT if themed else FONT
-    small_font = FIRE_HUD_SMALL if themed else SMALL
+    title_font = style["fonts"][3]
+    body_font = style.get("body", style["fonts"][1])
+    small_font = style["fonts"][2]
     title = "GAME CLEAR"
     if themed:
-        shadow_color = (104, 39, 34) if fire_theme else (9, 42, 37)
-        draw_text(surface, title, title_font, shadow_color, SCREEN_W // 2 + 2, 215, True)
+        draw_text(surface, title, title_font, style["shadow"], SCREEN_W // 2 + 2, 215, True)
     draw_text(surface, title, title_font, accent, SCREEN_W // 2, 213, True)
     draw_text(surface, "탈출 성공! 이번 기록과 최고 기록을 비교해보세요.",
               body_font, MUTED, SCREEN_W // 2, 263, True)
 
     card = pygame.Rect(260, 300, 600, 108)
-    pygame.draw.rect(surface, (18, 23, 43), card, border_radius=8)
-    pygame.draw.rect(surface, border, card, 1, border_radius=8)
+    draw_framed_rect(surface, card, (18, 23, 43), border, 8)
     pygame.draw.line(surface, border, (card.centerx, card.top + 15),
                      (card.centerx, card.bottom - 15), 1)
     draw_text(surface, "CLEAR TIME", small_font, MUTED, card.left + 20, card.top + 16)
@@ -1926,24 +1802,22 @@ def draw_end_overlay(surface, won, theme_name=None, clear_time=None, best_time=N
     else:
         status = f"최고 기록까지 {((clear_time or 0.0) - previous_best_time):.2f}초 남았습니다."
     status_rect = pygame.Rect(280, 426, 560, 38)
-    pygame.draw.rect(surface, (20, 45, 39) if record_improved else (27, 31, 48),
-                     status_rect, border_radius=5)
-    pygame.draw.rect(surface, border if record_improved else (65, 76, 97),
-                     status_rect, 1, border_radius=5)
+    draw_framed_rect(surface, status_rect,
+                     (20, 45, 39) if record_improved else (27, 31, 48),
+                     border if record_improved else (65, 76, 97), 5)
     status_color = accent if record_improved else (208, 216, 231)
     draw_text(surface, status, small_font, status_color, status_rect.centerx, status_rect.centery, True)
 
     retry = pygame.Rect(330, 510, 220, 48)
     exit_button = pygame.Rect(570, 510, 220, 48)
-    pygame.draw.rect(surface, (29, 37, 58), retry, border_radius=5)
-    pygame.draw.rect(surface, border, retry, 1, border_radius=5)
-    pygame.draw.rect(surface, (29, 37, 58), exit_button, border_radius=5)
-    pygame.draw.rect(surface, (65, 76, 97), exit_button, 1, border_radius=5)
+    draw_framed_rect(surface, retry, (29, 37, 58), border, 5)
+    draw_framed_rect(surface, exit_button, (29, 37, 58), (65, 76, 97), 5)
     draw_text(surface, "R   다시 도전", small_font, WHITE, retry.centerx, retry.centery, True)
     draw_text(surface, "ESC   종료", small_font, MUTED, exit_button.centerx, exit_button.centery, True)
 
 
 # ---------------------------------------------------------------------------
+
 # Integrated game controller
 # ---------------------------------------------------------------------------
 
@@ -2343,6 +2217,14 @@ stage_selection_colors = (
 skill_card_positions = ((30, 151), (390, 151), (750, 151))
 skill_card_size = (340, 284)
 skill_confirm_position = (778, 574)
+BACK_BUTTON_RECT = (966, 30, 1090, 68)
+BLOCK_GUIDE_ROWS = (
+    ("normal", "일반", "특성 없음"),
+    ("climb", "벽타기", "옆면을 잡고 오르기"),
+    ("bounce", "튕김", "접촉 시 반동"),
+    ("glass", "유리", "닿으면 깨짐"),
+    ("jump", "점프", "밟으면 도약"),
+)
 SKILL_IDS = ("passive_jump", "destroy", "create")
 SKILL_NAMES = ("더블 점프", "블록 파괴", "블록 설치")
 skill_selection_colors = ("#62F1FF", "#F17CEB", "#65F3A3")
@@ -2468,6 +2350,62 @@ def draw_menu_background():
     menu_canvas.create_rectangle(0, 0, 1119, 719, outline="#B7C5D8", width=5)
 
 
+def draw_back_button():
+    left, top, right, bottom = BACK_BUTTON_RECT
+    accent = "#62F1FF"
+    menu_canvas.create_rectangle(
+        left, top, right, bottom, fill="#111A2D", outline="#263552", width=1,
+    )
+    menu_canvas.create_line(
+        left + 18, top + 19, left + 10, top + 19,
+        left + 16, top + 13, fill=accent, width=2,
+    )
+    menu_canvas.create_line(
+        left + 10, top + 19, left + 16, top + 25,
+        fill=accent, width=2,
+    )
+    menu_canvas.create_text(
+        left + 66, (top + bottom) // 2, text="뒤로가기",
+        fill="#E6F3FF", font=("Malgun Gothic", 10, "bold"),
+    )
+
+
+def draw_block_guide():
+    left, top, right, bottom = (676, 23, 1098, 162)
+    menu_canvas.create_rectangle(
+        left, top, right, bottom, fill="#0B1221", outline="#263552", width=1,
+    )
+    menu_canvas.create_text(
+        left + 15, top + 14, anchor="w", text="블록 기능 안내",
+        fill="#B5C9E6", font=("Malgun Gothic", 9, "bold"),
+    )
+    for index, (block_type, name, description) in enumerate(BLOCK_GUIDE_ROWS):
+        y = top + 43 + index * 18
+        red, green, blue = BLOCK_TYPE_COLORS[block_type]
+        color = f"#{red:02X}{green:02X}{blue:02X}"
+        menu_canvas.create_rectangle(
+            left + 15, y - 5, left + 28, y + 7,
+            fill=color, outline="#D5E4F5", width=1,
+        )
+        menu_canvas.create_text(
+            left + 38, y, anchor="w", text=name,
+            fill="#E6F0FF", font=("Malgun Gothic", 8, "bold"),
+        )
+        menu_canvas.create_text(
+            left + 105, y, anchor="w", text=description,
+            fill="#AEBBD0", font=("Malgun Gothic", 8),
+        )
+    draw_back_button()
+
+
+def handle_back_click(event):
+    left, top, right, bottom = BACK_BUTTON_RECT
+    if left <= event.x <= right and top <= event.y <= bottom:
+        back()
+        return True
+    return False
+
+
 def draw_stage_select():
     menu_canvas.delete("all")
     menu_canvas.configure(bg="#070A18")
@@ -2483,6 +2421,7 @@ def draw_stage_select():
         52, 155, anchor="nw", text="여섯 개의 맵 중 도전할 곳을 고르세요.",
         fill="#ADB3CA", font=("Malgun Gothic", 10),
     )
+    draw_block_guide()
 
     for index, (x, y) in enumerate(stage_card_positions):
         menu_canvas.create_image(
@@ -2535,6 +2474,8 @@ def draw_stage_select():
 def handle_stage_select_click(event):
     if menu_state != 2:
         return
+    if handle_back_click(event):
+        return
     x, y = event.x, event.y
     select_x, select_y = select_image_position
     select_w, select_h = select_image_size
@@ -2566,6 +2507,7 @@ def draw_skill_select():
         42, 109, anchor="nw", text="선택한 스킬로 스테이지에 도전하세요.",
         fill="#B5B1C9", font=("Malgun Gothic", 11),
     )
+    draw_back_button()
 
     for index, (x, y) in enumerate(skill_card_positions):
         image = skill_card_images[index]
@@ -2617,6 +2559,8 @@ def draw_skill_select():
 def handle_skill_select_click(event):
     if menu_state != 3:
         return
+    if handle_back_click(event):
+        return
     x, y = event.x, event.y
     confirm_x, confirm_y = skill_confirm_position
     confirm_w, confirm_h = select_image_size
@@ -2641,6 +2585,7 @@ def draw_difficulty_select():
         42, 109, anchor="nw", text="선택한 난이도로 스테이지에 도전하세요.",
         fill="#B5B1C9", font=("Malgun Gothic", 11),
     )
+    draw_back_button()
 
     for index, (x, y) in enumerate(skill_card_positions):
         accent = difficulty_colors[index]
@@ -2728,6 +2673,8 @@ def draw_difficulty_select():
 
 def handle_difficulty_select_click(event):
     if menu_state != 4:
+        return
+    if handle_back_click(event):
         return
     x, y = event.x, event.y
     button_x, button_y = skill_confirm_position
