@@ -11,6 +11,7 @@ Run:
 import math
 import random
 import sys
+import os
 from dataclasses import dataclass
 
 import pygame
@@ -21,7 +22,6 @@ import pygame
 # ---------------------------------------------------------------------------
 
 pygame.init()
-pygame.display.set_caption("Block Escape - Blockbound")
 
 SCREEN_W, SCREEN_H = 1120, 720
 FPS = 60
@@ -44,6 +44,61 @@ CRUMBLE_SPEED = 11.2       # 무너지는 바닥 진행 속도 강화 (기존 8.
 #   제공 순서  :  슬롯 1번 → 10번 순서대로 제공되고, N 슬롯은 건너뛴다.
 #   예시       :  2번 맵(마법의 숲) 1번 슬롯을  1: ("T", "bounce"),  로 적으면
 #                 그 맵의 첫 번째 블록은 T미노 모양의 튕김 블록이 된다.
+
+screen = pygame.display.set_mode((SCREEN_W, SCREEN_H))
+pygame.display.set_caption("Block Escape - Blockbound")
+
+clock = pygame.time.Clock()
+# 로고 이미지 불러오기
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+logo_path = os.path.join(BASE_DIR, "images", "logo.png")
+
+logo = pygame.image.load(logo_path).convert_alpha()
+
+# 로고 크기 조절
+logo = pygame.transform.smoothscale(logo, (400, 120))
+
+# 로고 위치 설정
+logo_rect = logo.get_rect(
+    center=(SCREEN_W // 2, 120)
+)
+BACKGROUND = (20, 25, 35)
+
+# 로고 이미지 불러오기
+logo = pygame.image.load(
+    "images/logo.png"
+).convert_alpha()
+
+# 로고 크기 조절
+logo = pygame.transform.smoothscale(
+    logo, (400, 120)
+)
+
+# 로고 위치 설정
+logo_rect = logo.get_rect(
+    center=(SCREEN_W // 2, 120)
+)
+
+running = True
+
+while running:
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    screen.fill(BACKGROUND)
+
+    # 로고 출력
+    screen.blit(logo, logo_rect)
+
+    pygame.display.flip()
+
+    clock.tick(FPS)
+
+pygame.quit()
+sys.exit()
+
 BUILD_SLOTS = {
     1: {  # 1번 화염의 성채
         1: ("I", "glass"),
